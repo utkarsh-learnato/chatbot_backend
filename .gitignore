@@ -1,0 +1,16 @@
+# Secrets — NEVER commit (contains the LMS bearer token)
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Logs
+*.log
+
+# Postman collection (large; may contain real IDs/tokens)
+*.postman_collection.json
+
+# OS / editor cruft
+.DS_Store

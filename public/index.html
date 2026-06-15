@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sprout — LMS AI Agent</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green:       #16a34a;
+      --green-h:     #15803d;
+      --green-light: #dcfce7;
+      --border:      #e5e7eb;
+      --bg:          #ffffff;
+      --hover:       #f3f4f6;
+      --muted:       #6b7280;
+      --faint:       #9ca3af;
+      --text:        #111827;
+      --card:        #f9fafb;
+      --sidebar-w:   220px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ── Login page ──────────────────────────────────────────── */
+    #login-page {
+      display: flex;
+      height: 100vh;
+    }
+
+    .login-left {
+      flex: 1;
+      background: linear-gradient(135deg, #052e16 0%, #14532d 60%, #166534 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px;
+      color: white;
+    }
+    .login-left .hero-icon {
+      font-size: 56px;
+      margin-bottom: 20px;
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,.3));
+    }
+    .login-left h1 {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -.5px;
+      margin-bottom: 12px;
+    }
+    .login-left p {
+      font-size: 15px;
+      color: rgba(255,255,255,.7);
+      max-width: 340px;
+      text-align: center;
+      line-height: 1.7;
+    }
+    .login-left .feat-list {
+      margin-top: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-self: flex-start;
+      max-width: 340px;
+    }
+    .feat-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: rgba(255,255,255,.85);
+    }
+    .feat-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #4ade80;
+      flex-shrink: 0;
+    }
+
+    .login-right {
+      width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 40px;
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+    }
+    .login-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 32px;
+      align-self: flex-start;
+    }
+    .brand-icon {
+      width: 38px; height: 38px;
+      background: var(--green);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .brand-name { font-size: 18px; font-weight: 700; }
+    .brand-sub  { font-size: 12px; color: var(--muted); margin-top: 1px; }
+
+    .login-form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .login-form h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .login-form .sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 16px;
+    }
+    .field label {
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .field input, .field textarea {
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 13px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text);
+      outline: none;
+      transition: border-color .15s;
+      background: white;
+      width: 100%;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--green);
+    }
+    .field input::placeholder { color: var(--faint); }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+    }
+    .field-row label { font-size: 13px; font-weight: 500; }
+    .field-row a {
+      font-size: 12px;
+      color: var(--green);
+      text-decoration: none;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+    .input-wrap input {
+      padding-right: 40px;
+    }
+    .eye-btn {
+      position: absolute;
+      right: 12px; top: 50%;
+      transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: var(--faint); padding: 2px;
+      display: flex; align-items: center;
+    }
+    .eye-btn:hover { color: var(--muted); }
+
+    .guest-row {
+      display: flex;
+      gap: 8px;
+    }
+    .guest-row .field { flex: 1; margin-bottom: 0; }
+    .fetch-btn {
+      align-self: flex-end;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: white;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text);
+      white-space: nowrap;
+      transition: background .12s;
+      height: 42px;
+    }
+    .fetch-btn:hover { background: var(--hover); }
+    .fetch-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+    .error-msg {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 13px;
+      color: #dc2626;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .error-msg.show { display: block; }
+
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--green);
+      color: white;
+      border: none;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background .12s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .submit-btn:hover:not(:disabled) { background: var(--green-h); }
+    .submit-btn:disabled { background: #d1d5db; cursor: not-allowed; }
+
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.4);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── App (chat UI) ───────────────────────────────────────── */
+    #app {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-header {
+      padding: 14px 14px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .back-link {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .04em;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 5px 6px;
+      border-radius: 6px;
+      transition: color .12s, background .12s;
+      margin-bottom: 10px;
+    }
+    .back-link:hover { color: var(--text); background: var(--hover); }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .sb-brand-icon {
+      width: 34px; height: 34px;
+      background: var(--green);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; flex-shrink: 0;
+    }
+    .sb-brand-name { font-size: 15px; font-weight: 700; }
+    .sb-brand-sub  { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+    .sidebar-nav {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .s-btn {
+      width: 100%;
+      display: flex; align-items: center; gap: 9px;
+      padding: 8px 10px;
+      border: none; border-radius: 8px;
+      background: none; cursor: pointer;
+      font-size: 13px; color: var(--text);
+      text-align: left;
+      transition: background .12s;
+    }
+    .s-btn:hover { background: var(--hover); }
+    .s-btn.primary { background: var(--green); color: white; font-weight: 500; }
+    .s-btn.primary:hover { background: var(--green-h); }
+
+    .section-lbl {
+      padding: 10px 16px 4px;
+      font-size: 11px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: .05em;
+      color: var(--faint);
+    }
+    .recent-list {
+      flex: 1; overflow-y: auto; padding: 2px 8px;
+    }
+    .recent-item {
+      display: flex; align-items: center; gap: 8px;
+      padding: 7px 8px; border-radius: 8px;
+      cursor: pointer; font-size: 13px; color: var(--muted);
+      transition: background .12s, color .12s; overflow: hidden;
+      position: relative;
+    }
+    .recent-item:hover, .recent-item.active { background: var(--hover); color: var(--text); }
+    .recent-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .del-btn {
+      display: none; align-items: center; justify-content: center;
+      width: 18px; height: 18px; border-radius: 4px;
+      border: none; background: none; cursor: pointer;
+      color: var(--faint); flex-shrink: 0; padding: 0;
+      transition: background .12s, color .12s;
+    }
+    .recent-item:hover .del-btn { display: flex; }
+    .del-btn:hover { background: #fee2e2; color: #dc2626; }
+
+    .sidebar-footer {
+      padding: 10px; border-top: 1px solid var(--border);
+    }
+    .user-row {
+      display: flex; align-items: center; gap: 9px;
+      padding: 6px; border-radius: 8px; cursor: pointer;
+      transition: background .12s;
+    }
+    .user-row:hover { background: var(--hover); }
+    .u-avatar {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: #dbeafe; color: #1d4ed8;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .u-name  { font-size: 13px; font-weight: 500; line-height: 1.2; }
+    .u-email { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 110px; }
+    .logout-btn {
+      margin-left: auto; background: none; border: none; cursor: pointer;
+      color: var(--muted); padding: 4px; border-radius: 5px;
+      display: flex; align-items: center;
+      transition: background .12s;
+    }
+    .logout-btn:hover { background: var(--border); color: #dc2626; }
+
+    /* Main */
+    .main {
+      flex: 1; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 22px; border-bottom: 1px solid var(--border); min-height: 50px;
+    }
+    .topbar-title { font-size: 13px; font-weight: 500; color: var(--muted); }
+    .topbar-right { display: flex; gap: 6px; }
+    .top-btn {
+      background: none; border: none; cursor: pointer;
+      color: var(--muted); padding: 6px; border-radius: 7px;
+      transition: background .12s; display: flex;
+    }
+    .top-btn:hover { background: var(--hover); color: var(--text); }
+
+    .chat-area {
+      flex: 1; overflow-y: auto; scroll-behavior: smooth;
+    }
+
+    /* Greeting */
+    .greeting {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: 100%; padding: 40px 24px 24px; text-align: center;
+    }
+    .greeting h1 {
+      font-size: 26px; font-weight: 700; margin-bottom: 10px; line-height: 1.3;
+    }
+    .greeting h1 .agent { color: var(--green); }
+    .greeting p {
+      font-size: 14px; color: var(--muted);
+      max-width: 480px; line-height: 1.65; margin-bottom: 34px;
+    }
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 10px; max-width: 560px; width: 100%;
+    }
+    .card {
+      background: white; border: 1px solid var(--border);
+      border-radius: 12px; padding: 13px 14px;
+      cursor: pointer; text-align: left;
+      display: flex; align-items: flex-start; gap: 11px;
+      transition: box-shadow .15s, border-color .15s;
+    }
+    .card:hover { box-shadow: 0 2px 10px rgba(0,0,0,.07); border-color: #d1d5db; }
+    .card-ico {
+      width: 32px; height: 32px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+    .card-title { font-size: 13px; font-weight: 500; line-height: 1.3; }
+    .card-sub   { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    /* Messages */
+    .messages {
+      padding: 20px 24px 10px;
+      display: flex; flex-direction: column; gap: 18px;
+      max-width: 780px; margin: 0 auto; width: 100%;
+    }
+    .msg { display: flex; gap: 10px; align-items: flex-start; }
+    .msg.user { flex-direction: row-reverse; }
+    .msg-av {
+      width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .msg.user .msg-av      { background: #dbeafe; color: #1d4ed8; }
+    .msg.assistant .msg-av { background: var(--green); color: white; font-size: 15px; }
+    .msg-body { max-width: 72%; display: flex; flex-direction: column; gap: 5px; }
+    .msg.user .msg-body { align-items: flex-end; }
+    .bubble {
+      padding: 10px 14px; border-radius: 14px;
+      font-size: 14px; line-height: 1.65;
+    }
+    .msg.user      .bubble { background: var(--green); color: white; border-bottom-right-radius: 4px; }
+    .msg.assistant .bubble { background: var(--card); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .bubble code {
+      background: rgba(0,0,0,.06); padding: 1px 4px;
+      border-radius: 3px; font-family: monospace; font-size: 12px;
+    }
+    .msg.user .bubble code { background: rgba(255,255,255,.2); }
+
+    /* Steps */
+    .steps-wrap { font-size: 12px; }
+    .steps-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border: 1px solid var(--border);
+      border-radius: 20px; background: white; cursor: pointer;
+      color: var(--muted); font-size: 11px;
+      transition: background .12s; margin-bottom: 4px;
+    }
+    .steps-btn:hover { background: var(--hover); }
+    .steps-body {
+      background: #f8fafc; border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px;
+      display: none; flex-direction: column; gap: 2px;
+    }
+    .steps-body.open { display: flex; }
+    .step-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 5px 4px; border-bottom: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .step-row:last-child { border-bottom: none; }
+    .step-name { font-weight: 600; color: var(--green); flex-shrink: 0; }
+    .step-inp  { color: var(--muted); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .step-ms   { color: var(--faint); flex-shrink: 0; }
+
+    /* Usage line */
+    .usage-line {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; color: var(--faint);
+      padding: 2px 2px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .usage-line .u-sep { opacity: .4; }
+
+    /* Budget bar */
+    .budget-wrap {
+      padding: 8px 10px 6px;
+      border-top: 1px solid var(--border);
+    }
+    .budget-row {
+      display: flex; justify-content: space-between;
+      font-size: 11px; color: var(--muted); margin-bottom: 5px;
+    }
+    .budget-row .b-pct { color: var(--green); font-weight: 600; }
+    .budget-track {
+      height: 4px; background: var(--border); border-radius: 2px; overflow: hidden;
+    }
+    .budget-fill {
+      height: 100%; background: var(--green); border-radius: 2px;
+      transition: width .4s ease, background .3s;
+    }
+    .budget-fill.warn   { background: #f59e0b; }
+    .budget-fill.danger { background: #ef4444; }
+
+    /* Typing */
+    .typing { display: flex; gap: 4px; align-items: center; padding: 4px 2px; }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--faint); animation: bounce 1.2s infinite;
+    }
+    .dot:nth-child(2) { animation-delay: .2s; }
+    .dot:nth-child(3) { animation-delay: .4s; }
+    @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-5px)} }
+
+    /* Input bar */
+    .input-area {
+      padding: 10px 22px 18px;
+      border-top: 1px solid var(--border); background: white;
+    }
+    .input-box {
+      display: flex; align-items: center; gap: 7px;
+      border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 8px 10px 8px 12px;
+      transition: border-color .15s;
+      max-width: 780px; margin: 0 auto;
+    }
+    .input-box:focus-within { border-color: var(--green); }
+    .pill-btn {
+      display: flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border: 1px solid var(--border);
+      border-radius: 8px; background: white; cursor: pointer;
+      font-size: 12px; font-weight: 500; color: var(--text);
+      white-space: nowrap; transition: background .12s; flex-shrink: 0;
+    }
+    .pill-btn:hover { background: var(--hover); }
+    /* mic recording state — red + soft pulse */
+    #mic-btn.mic-on { color: #ef4444 !important; animation: micpulse 1.1s ease-in-out infinite; }
+    @keyframes micpulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+    .vdiv { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; }
+    /* "+" popover menu + template flyout */
+    .plus-menu { position:absolute; bottom:62px; left:8px; z-index:50; min-width:180px;
+      background:white; border:1px solid var(--border); border-radius:12px; padding:6px;
+      box-shadow:0 8px 28px rgba(0,0,0,.14); }
+    .plus-item { display:flex; align-items:center; gap:10px; width:100%; padding:9px 11px;
+      border:none; background:none; border-radius:8px; cursor:pointer; font-size:13.5px;
+      color:var(--text); text-align:left; }
+    .plus-item:hover { background:var(--hover); }
+    .flyout-divider { height:1px; background:var(--border); margin:5px 6px; }
+    /* clarifying-questions card (Plan mode) */
+    .clarify-card { background:white; border:1px solid var(--border); border-radius:14px;
+      box-shadow:0 8px 28px rgba(0,0,0,.10); padding:16px 18px; margin:0 0 10px; }
+    .clarify-head { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .clarify-q { font-size:15px; font-weight:600; color:var(--text); line-height:1.4; }
+    .clarify-nav { display:flex; align-items:center; gap:4px; flex-shrink:0; color:var(--muted); font-size:13px; }
+    .clarify-arrow { border:none; background:none; cursor:pointer; font-size:18px; line-height:1; color:var(--muted); padding:0 4px; }
+    .clarify-arrow:disabled { opacity:.3; cursor:default; }
+    .clarify-prog { font-size:12.5px; white-space:nowrap; }
+    .clarify-x { width:24px; height:24px; border:none; border-radius:50%; background:var(--bg2,#f3f4f6);
+      cursor:pointer; font-size:15px; line-height:1; color:var(--muted); margin-left:4px; }
+    .clarify-opts { display:flex; flex-direction:column; gap:8px; }
+    .clarify-opt { display:flex; align-items:center; gap:12px; width:100%; padding:12px 14px; text-align:left;
+      border:1px solid var(--border); border-radius:9px; background:white; cursor:pointer; font-size:14px; color:var(--text); }
+    .clarify-opt:hover { background:var(--hover); border-color:var(--green,#16a34a); }
+    .clarify-opt.sel { background:#eff8f1; border-color:var(--green,#16a34a); }
+    .clarify-num { width:22px; height:22px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+      background:var(--bg2,#f3f4f6); border-radius:6px; font-size:12px; font-weight:600; color:var(--muted); }
+    .clarify-other { display:flex; align-items:center; gap:10px; padding:11px 14px; border:1px dashed var(--border); border-radius:9px; }
+    .clarify-other input { flex:1; border:none; outline:none; background:transparent; font-size:14px; color:var(--text); }
+    .template-flyout { position:absolute; left:100%; bottom:0; margin-left:6px; min-width:190px;
+      max-height:330px; overflow-y:auto; background:white; border:1px solid var(--border);
+      border-radius:12px; padding:6px; box-shadow:0 8px 28px rgba(0,0,0,.14); }
+    /* template picker modal */
+    .tmpl-overlay { position:fixed; inset:0; z-index:200; background:rgba(0,0,0,.35);
+      display:flex; align-items:center; justify-content:center; padding:20px; }
+    .tmpl-modal { width:560px; max-width:100%; max-height:78vh; display:flex; flex-direction:column;
+      background:white; border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.25); overflow:hidden; }
+    .tmpl-head { display:flex; align-items:center; justify-content:space-between; padding:18px 22px;
+      border-bottom:1px solid var(--border); font-size:18px; font-weight:700; }
+    .tmpl-x { width:30px; height:30px; border:none; border-radius:50%; background:var(--bg2,#f3f4f6);
+      cursor:pointer; font-size:18px; line-height:1; color:var(--muted); }
+    .tmpl-subhead { display:flex; align-items:center; justify-content:space-between; padding:14px 22px 10px; }
+    .tmpl-crumb { display:flex; align-items:center; gap:7px; font-size:14px; font-weight:500; color:var(--text); }
+    .tmpl-tools { display:flex; align-items:center; gap:10px; }
+    .tmpl-search { width:200px; padding:7px 12px; border:1px solid var(--border); border-radius:20px;
+      font-size:13px; outline:none; background:transparent; color:var(--text); }
+    .tmpl-search:focus { border-color:var(--green,#16a34a); }
+    .tmpl-thead { display:grid; grid-template-columns:1fr 200px 40px; gap:10px; padding:9px 22px;
+      margin:0 14px; background:var(--bg2,#f3f4f6); border-radius:8px; font-size:12.5px;
+      font-weight:600; color:var(--muted); }
+    .tmpl-list { overflow-y:auto; padding:4px 14px 8px; flex:1; min-height:120px; }
+    .tmpl-empty { padding:34px 22px; color:var(--muted); text-align:center; font-size:14px; }
+    .tmpl-warn { padding:9px 22px; background:#fef3c7; color:#92400e; font-size:13px; font-weight:500;
+      border-top:1px solid #fde68a; }
+    .tmpl-row { display:grid; grid-template-columns:1fr 200px 40px; gap:10px; align-items:center; width:100%;
+      padding:13px 8px; border:none; background:none; border-bottom:1px solid var(--border); cursor:pointer;
+      font-size:14px; color:var(--text); text-align:left; }
+    .tmpl-row:hover { background:var(--hover); }
+    .tmpl-row.sel { background:#eff8f1; }
+    .tmpl-row-name { display:flex; align-items:center; gap:10px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .tmpl-row-date { color:var(--muted); font-size:13px; }
+    .tmpl-row-meta { color:var(--muted); font-size:13px; text-align:right; }
+    .tmpl-check { width:18px; height:18px; border:1.5px solid var(--border); border-radius:4px; justify-self:end;
+      display:flex; align-items:center; justify-content:center; color:white; font-size:12px; }
+    .tmpl-row.sel .tmpl-check { background:var(--green,#16a34a); border-color:var(--green,#16a34a); }
+    .tmpl-foot { display:flex; align-items:center; justify-content:space-between; padding:14px 22px;
+      border-top:1px solid var(--border); }
+    .tmpl-foot-left { display:flex; align-items:center; gap:7px; font-size:13.5px; color:var(--muted); }
+    .tmpl-clear { color:var(--green,#16a34a); cursor:pointer; text-decoration:underline; margin-left:4px; }
+    .tmpl-foot-btns { display:flex; gap:10px; }
+    .tmpl-btn-cancel { padding:9px 20px; border:1px solid var(--border); border-radius:9px; background:white;
+      cursor:pointer; font-size:14px; font-weight:500; color:var(--text); }
+    .tmpl-btn-add { padding:9px 22px; border:none; border-radius:9px; background:var(--green,#16a34a);
+      cursor:pointer; font-size:14px; font-weight:600; color:white; }
+    .tmpl-btn-add:disabled { opacity:.45; cursor:not-allowed; }
+    /* result card — shown after a create/edit so the user can open the item */
+    .result-card { display:flex; align-items:center; gap:12px; margin-top:10px; padding:12px 14px;
+      border:1px solid var(--border); border-radius:12px; background:white; max-width:520px; }
+    .result-card .rc-icon { font-size:20px; width:40px; height:40px; display:flex; align-items:center;
+      justify-content:center; background:var(--card,#f3f4f6); border-radius:9px; flex-shrink:0; }
+    .result-card .rc-main { flex:1; min-width:0; }
+    .result-card .rc-title { font-weight:600; font-size:14px; color:var(--text);
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .result-card .rc-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+    .result-card .rc-open { width:34px; height:34px; border-radius:8px; border:1px solid var(--border);
+      display:flex; align-items:center; justify-content:center; color:var(--text); text-decoration:none;
+      font-size:17px; flex-shrink:0; transition:background .12s; }
+    .result-card .rc-open:hover { background:var(--hover); }
+    .result-card .rc-disabled { opacity:.4; cursor:not-allowed; }
+    #msg-input {
+      flex: 1; border: none; outline: none;
+      font-size: 14px; color: var(--text);
+      background: transparent; resize: none;
+      line-height: 1.5; max-height: 120px;
+      overflow-y: auto; font-family: inherit;
+    }
+    #msg-input::placeholder { color: var(--faint); }
+    .model-btn {
+      display: flex; align-items: center; gap: 4px;
+      padding: 4px 8px; border: none; background: none; cursor: pointer;
+      font-size: 12px; color: var(--muted); border-radius: 6px;
+      white-space: nowrap; transition: background .12s; flex-shrink: 0;
+    }
+    .model-btn:hover { background: var(--hover); color: var(--text); }
+    .send-btn {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--green); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      color: white; flex-shrink: 0; transition: background .12s;
+    }
+    .send-btn:hover:not(:disabled) { background: var(--green-h); }
+    .send-btn:disabled { background: #d1d5db; cursor: not-allowed; }
+    .input-hint {
+      text-align: center; font-size: 11px; color: var(--faint); margin-top: 7px;
+    }
+
+    /* Model dropdown */
+    .drop-menu {
+      position: fixed; background: white;
+      border: 1px solid var(--border); border-radius: 10px;
+      box-shadow: 0 4px 18px rgba(0,0,0,.1);
+      padding: 5px; z-index: 200; min-width: 190px;
+    }
+    .drop-item {
+      display: flex; align-items: center; gap: 9px;
+      padding: 8px 11px; border-radius: 7px; cursor: pointer;
+      font-size: 13px; transition: background .12s;
+    }
+    .drop-item:hover { background: var(--hover); }
+    .drop-item.on { font-weight: 500; color: var(--green); }
+    .drop-item .chk { margin-left: auto; color: var(--green); }
+
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 2px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+
+    @media (max-width: 700px) {
+      .login-left { display: none; }
+      .login-right { width: 100%; border: none; }
+      .sidebar { display: none; }
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN PAGE ────────────────────────────────────────────────────────────── -->
+<div id="login-page">
+  <div class="login-left">
+    <div class="hero-icon">🌱</div>
+    <h1>Sprout</h1>
+    <p>Your AI co-creator for the Learnato platform. Build courses, quizzes, and polls in seconds.</p>
+    <div class="feat-list">
+      <div class="feat-item"><div class="feat-dot"></div>Generate quizzes from any topic</div>
+      <div class="feat-item"><div class="feat-dot"></div>Attach content to courses instantly</div>
+      <div class="feat-item"><div class="feat-dot"></div>Create polls for live sessions</div>
+      <div class="feat-item"><div class="feat-dot"></div>Powered by Claude &amp; Gemini</div>
+    </div>
+  </div>
+
+  <div class="login-right">
+    <div class="login-logo">
+      <div class="brand-icon">🌱</div>
+      <div>
+        <div class="brand-name">Sprout</div>
+        <div class="brand-sub">LMS AI Agent</div>
+      </div>
+    </div>
+
+    <div class="login-form">
+      <h2>Welcome back</h2>
+      <p class="sub">Sign in with your Learnato credentials to get started.</p>
+
+      <div id="login-error" class="error-msg"></div>
+
+      <!-- Guest token -->
+      <div style="margin-bottom:16px">
+        <div class="field-row" style="margin-bottom:5px">
+          <label>Guest Token</label>
+          <button class="fetch-btn" id="fetch-btn" onclick="fetchGuestToken()" style="height:auto;padding:2px 8px;font-size:11px;border-radius:5px">Auto-fetch</button>
+        </div>
+        <input type="text" id="guest-token" placeholder="eyJhbGci..." autocomplete="off"
+               style="border:1.5px solid var(--border);border-radius:9px;padding:10px 13px;font-size:13px;font-family:monospace;width:100%;outline:none;color:var(--text)"
+               onfocus="this.style.borderColor='var(--green)'" onblur="this.style.borderColor='var(--border)'" />
+        <div style="font-size:11px;color:var(--faint);margin-top:4px">
+          The tenant access token. Paste yours or click Auto-fetch.
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="field">
+        <label>Email address</label>
+        <input type="email" id="login-email" placeholder="you@learnato.in" autocomplete="email" />
+      </div>
+
+      <!-- Password -->
+      <div class="field">
+        <div class="field-row">
+          <label>Password</label>
+        </div>
+        <div class="input-wrap">
+          <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password"
+                 onkeydown="if(event.key==='Enter')doLogin()" />
+          <button class="eye-btn" onclick="togglePw()" tabindex="-1">
+            <svg id="eye-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <button class="submit-btn" id="login-btn" onclick="doLogin()">
+        Sign in to Learnato
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CHAT APP ───────────────────────────────────────────────────────────────── -->
+<div id="app" class="hidden">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="#" class="back-link">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        BACK TO LEARNATO
+      </a>
+      <div class="brand">
+        <div class="sb-brand-icon">🌱</div>
+        <div>
+          <div class="sb-brand-name">Sprout</div>
+          <div class="sb-brand-sub">Your co-creator AI Agent</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-nav">
+      <button class="s-btn primary" onclick="newChat()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        New Chat
+      </button>
+      <button class="s-btn">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        Search
+      </button>
+    </div>
+
+    <div class="section-lbl">RECENT</div>
+    <div class="recent-list" id="recent-list"></div>
+
+    <div class="sidebar-footer">
+      <div class="budget-wrap" id="budget-wrap" style="display:none">
+        <div class="budget-row">
+          <span id="budget-label">Tokens</span>
+          <span class="b-pct" id="budget-pct">—</span>
+        </div>
+        <div class="budget-track"><div class="budget-fill" id="budget-fill" style="width:0%"></div></div>
+      </div>
+      <div class="user-row">
+        <div class="u-avatar" id="u-avatar">?</div>
+        <div style="flex:1;min-width:0">
+          <div class="u-name"  id="u-name">User</div>
+          <div class="u-email" id="u-email"></div>
+        </div>
+        <button class="logout-btn" onclick="logout()" title="Sign out">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="topbar-title">New chat</span>
+      <div class="topbar-right">
+        <button class="top-btn" title="Share">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+        </button>
+        <button class="top-btn" title="Info">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="chat-area" id="chat-area">
+      <div class="greeting" id="greeting">
+        <h1>Hi <span id="g-name">there</span>, I'm <span class="agent">Sprout</span>.</h1>
+        <p>I help creators on Learnato build courses, write quizzes, draft lesson scripts, design exercises, and turn raw content into structured learning. What should we make today?</p>
+        <div class="cards-grid">
+          <button class="card" onclick="suggest('Create a new course')">
+            <div class="card-ico" style="background:#fef9c3">✨</div>
+            <div><div class="card-title">Create a new course</div><div class="card-sub">I'll draft modules, lessons &amp; outcomes.</div></div>
+          </button>
+          <button class="card" onclick="suggest('Generate a quiz')">
+            <div class="card-ico" style="background:#dbeafe">⚙️</div>
+            <div><div class="card-title">Generate a quiz</div><div class="card-sub">MCQs, rubrics or graded assessments.</div></div>
+          </button>
+          <button class="card" onclick="suggest('Write a lesson script')">
+            <div class="card-ico" style="background:#f3f4f6">📄</div>
+            <div><div class="card-title">Write a lesson script</div><div class="card-sub">Narration with timestamps &amp; cues.</div></div>
+          </button>
+          <button class="card" onclick="suggest('Turn a PDF into a course')">
+            <div class="card-ico" style="background:#dcfce7">📚</div>
+            <div><div class="card-title">Turn a PDF into a course</div><div class="card-sub">Upload a doc — I'll structure it.</div></div>
+          </button>
+          <button class="card" onclick="suggest('Design a course thumbnail brief')">
+            <div class="card-ico" style="background:#f3e8ff">🎨</div>
+            <div><div class="card-title">Design a course thumbnail brief</div><div class="card-sub">Prompt + palette + style direction.</div></div>
+          </button>
+          <button class="card" onclick="suggest('Build a coding assessment')">
+            <div class="card-ico" style="background:#e0f2fe">💻</div>
+            <div><div class="card-title">Build a coding assessment</div><div class="card-sub">With tests, hints &amp; solutions.</div></div>
+          </button>
+        </div>
+      </div>
+      <div class="messages hidden" id="messages"></div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-area" style="position:relative">
+      <!-- Interactive clarifying-questions card (Plan mode) -->
+      <div id="clarify-card" class="clarify-card" style="display:none">
+        <div class="clarify-head">
+          <span id="clarify-q" class="clarify-q"></span>
+          <span class="clarify-nav">
+            <button class="clarify-arrow" id="clarify-prev" onclick="clarifyNav(-1)" title="Previous">‹</button>
+            <span id="clarify-prog" class="clarify-prog">1 of 1</span>
+            <button class="clarify-arrow" id="clarify-next" onclick="clarifyNav(1)" title="Next">›</button>
+            <button class="clarify-x" onclick="closeClarify()" title="Dismiss">&times;</button>
+          </span>
+        </div>
+        <div id="clarify-opts" class="clarify-opts"></div>
+      </div>
+      <div id="attach-chip" style="display:none;align-items:center;gap:8px;margin:0 0 8px 4px;padding:6px 10px;background:var(--bg2,#f3f4f6);border:1px solid var(--green,#16a34a);border-radius:8px;font-size:13px;color:var(--muted);max-width:fit-content">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        <span id="attach-name">file</span>
+        <button onclick="removeAttachment()" title="Remove" style="border:none;background:none;cursor:pointer;color:var(--faint,#9ca3af);font-size:15px;line-height:1;padding:0">&times;</button>
+      </div>
+      <!-- Attached template context chips (multi-select) -->
+      <div id="template-chips" style="display:none;flex-wrap:wrap;gap:6px;margin:0 0 8px 4px"></div>
+      <!-- "+" popover menu: Add file / Add template -->
+      <div id="plus-menu" class="plus-menu" style="display:none" onclick="event.stopPropagation()">
+        <button class="plus-item" onclick="closeAllMenus(); pickFile()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          Add file
+        </button>
+        <button class="plus-item" onclick="showTemplateFlyout(event)">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          Add template <span style="margin-left:auto;color:var(--faint,#9ca3af)">›</span>
+        </button>
+        <div id="template-flyout" class="template-flyout" style="display:none"></div>
+      </div>
+      <input type="file" id="file-input" accept=".pdf,.xlsx,.xls,.docx,.csv,.txt,.json,.md,.tsv,.log" style="display:none" onchange="onFile(event)" />
+      <div class="input-box">
+        <button class="pill-btn" id="attach-btn" onclick="togglePlusMenu(event)" style="border:none;background:none;color:var(--muted)" title="Add file or template">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <button class="pill-btn" id="mic-btn" onclick="toggleVoice()" style="border:none;background:none;color:var(--muted)" title="Speak (voice to text)">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4M8 22h8"/></svg>
+        </button>
+        <div class="vdiv"></div>
+        <button class="pill-btn" id="mode-btn" onclick="toggleModeDrop(event)" title="Plan or Execute">
+          <span id="mode-lbl">Execute</span>
+          <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="vdiv"></div>
+        <textarea id="msg-input" rows="1" placeholder="How can I help you?"
+          onkeydown="handleKey(event)" oninput="onInput(this)"></textarea>
+        <button class="model-btn" id="model-btn" onclick="toggleDrop(event)">
+          <span id="model-lbl">Claude Sonnet 4.6</span>
+          <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <button class="send-btn" id="send-btn" onclick="send()" disabled>
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </div>
+      <div class="input-hint">Sprout can make mistakes — review generated content before publishing.</div>
+    </div>
+  </main>
+</div>
+
+<!-- Add-template picker modal (Figma layout) -->
+<div id="template-modal" class="tmpl-overlay" style="display:none" onclick="if(event.target===this)closeTemplateModal()">
+  <div class="tmpl-modal">
+    <div class="tmpl-head">
+      <span id="tmpl-modal-title">Select Template</span>
+      <button class="tmpl-x" onclick="closeTemplateModal()" title="Close">&times;</button>
+    </div>
+    <div class="tmpl-subhead">
+      <span class="tmpl-crumb">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span id="tmpl-crumb-label">All Templates</span>
+      </span>
+      <div class="tmpl-tools">
+        <input id="tmpl-search" class="tmpl-search" placeholder="Search…" oninput="renderTemplateRows()" autocomplete="off" />
+      </div>
+    </div>
+    <div class="tmpl-thead"><span>Name</span><span>Last Modified</span><span></span></div>
+    <div id="tmpl-modal-list" class="tmpl-list"></div>
+    <div id="tmpl-warn" class="tmpl-warn" style="display:none"></div>
+    <div class="tmpl-foot" id="tmpl-foot" style="display:none">
+      <span class="tmpl-foot-left">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+        <span id="tmpl-sel-count">0</span> template(s) selected
+        <a onclick="clearTemplateSel()" class="tmpl-clear">Clear</a>
+      </span>
+      <div class="tmpl-foot-btns">
+        <button class="tmpl-btn-cancel" onclick="closeTemplateModal()">Cancel</button>
+        <button class="tmpl-btn-add" onclick="confirmTemplateSel()">+ Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Model dropdown -->
+<div class="drop-menu hidden" id="drop-menu">
+  <div class="drop-item on" onclick="pickModel('claude','Claude Sonnet 4.6')">
+    <span>☁️</span> Claude Sonnet 4.6 <span class="chk" id="chk-c">✓</span>
+  </div>
+  <div class="drop-item" onclick="pickModel('gemini','Gemini 2.5 Flash')">
+    <span>💎</span> Gemini 2.5 Flash <span class="chk hidden" id="chk-g">✓</span>
+  </div>
+</div>
+
+<!-- Plan / Execute mode dropdown -->
+<div class="drop-menu hidden" id="mode-menu">
+  <div class="drop-item" onclick="pickMode('plan','Plan')">
+    📝 Plan <span class="chk hidden" id="chk-plan">✓</span>
+  </div>
+  <div class="drop-item on" onclick="pickMode('execute','Execute')">
+    ⚡ Execute <span class="chk" id="chk-exec">✓</span>
+  </div>
+</div>
+
+<script>
+// ── Constants ─────────────────────────────────────────────────────────────────
+// Guest token is NOT hardcoded (don't ship tokens in source). Leave blank — click
+// "Fetch guest token" (calls /api/auth/guest-token) or paste your own in the field.
+const DEFAULT_GUEST_TOKEN = '';
+
+// ── State ─────────────────────────────────────────────────────────────────────
+let model     = 'claude';
+let agentMode = 'execute';   // 'plan' = propose a plan without building; 'execute' = build it
+let sessId    = uid();
+let history  = {};
+let loading  = false;
+let attachedFile = null;   // { name, lines } currently attached to the NEXT message
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+function boot() {
+  // Pre-fill guest token field
+  const savedGuest = localStorage.getItem('sprout_guest') || DEFAULT_GUEST_TOKEN;
+  document.getElementById('guest-token').value = savedGuest;
+
+  const tok = localStorage.getItem('sprout_tok');
+  if (tok) {
+    showApp(tok);
+  } else {
+    // Always show login — never allow chat without a token
+    showLogin();
+  }
+
+  loadHistory();
+
+  document.getElementById('msg-input').addEventListener('input', () => {
+    document.getElementById('send-btn').disabled =
+      !document.getElementById('msg-input').value.trim() || loading;
+  });
+}
+
+// ── Login ─────────────────────────────────────────────────────────────────────
+async function fetchGuestToken() {
+  const btn = document.getElementById('fetch-btn');
+  btn.disabled = true;
+  btn.textContent = 'Fetching…';
+  setError('');
+  try {
+    const r = await fetch('/api/auth/guest-token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    const d = await r.json();
+    const tok = d?.data?.token || d?.token || d?.data;
+    if (!tok || typeof tok !== 'string') throw new Error(d?.error || d?.message || 'No token returned');
+    document.getElementById('guest-token').value = tok;
+    localStorage.setItem('sprout_guest', tok);
+  } catch (e) {
+    setError('Could not auto-fetch guest token: ' + e.message + '. Please paste it manually.');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Auto-fetch';
+  }
+}
+
+async function doLogin() {
+  const guestToken = document.getElementById('guest-token').value.trim();
+  const email      = document.getElementById('login-email').value.trim();
+  const password   = document.getElementById('login-password').value;
+
+  if (!guestToken) return setError('Please enter or auto-fetch the guest token first.');
+  if (!email)      return setError('Email is required.');
+  if (!password)   return setError('Password is required.');
+
+  setError('');
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Signing in…';
+
+  try {
+    const r = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password, guestToken }),
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || d.message || 'Login failed');
+
+    // Extract the JWT from the response — try common paths
+    const token = d?.data?.token || d?.data?.accessToken || d?.token || d?.accessToken;
+    if (!token) throw new Error('No auth token in response. Check API response shape.');
+
+    localStorage.setItem('sprout_tok', token);
+    localStorage.setItem('sprout_guest', guestToken);
+    showApp(token);
+  } catch (e) {
+    setError(e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = 'Sign in to Learnato';
+  }
+}
+
+function setError(msg) {
+  const el = document.getElementById('login-error');
+  el.textContent = msg;
+  el.classList.toggle('show', !!msg);
+}
+
+function togglePw() {
+  const inp = document.getElementById('login-password');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+// ── App ───────────────────────────────────────────────────────────────────────
+function showApp(tok) {
+  document.getElementById('login-page').style.display = 'none';
+  document.getElementById('app').classList.remove('hidden');
+  applyUser(tok);
+  loadHistory();
+  renderRecent();
+}
+
+function showLogin(msg) {
+  document.getElementById('login-page').style.display = 'flex';
+  document.getElementById('app').classList.add('hidden');
+  if (msg) setError(msg);
+}
+
+function logout() {
+  localStorage.removeItem('sprout_tok');
+  showLogin();
+}
+
+function forceLogout(msg) {
+  localStorage.removeItem('sprout_tok');
+  showLogin(msg);
+}
+
+function applyUser(tok) {
+  try {
+    const p = JSON.parse(atob(tok.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+    const name = p.firstName
+      ? `${p.firstName} ${p.lastName || ''}`.trim()
+      : (p.name || p.email || 'User');
+    const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+    document.getElementById('u-avatar').textContent = initials;
+    document.getElementById('u-name').textContent   = name;
+    document.getElementById('u-email').textContent  = p.email || '';
+    document.getElementById('g-name').textContent   = name.split(' ')[0];
+  } catch {
+    document.getElementById('g-name').textContent = 'there';
+  }
+}
+
+// ── History ───────────────────────────────────────────────────────────────────
+function loadHistory() {
+  try { history = JSON.parse(localStorage.getItem('sprout_h') || '{}'); } catch { history = {}; }
+}
+function saveHist() {
+  const keys = Object.keys(history);
+  if (keys.length > 25) delete history[keys[0]];
+  localStorage.setItem('sprout_h', JSON.stringify(history));
+}
+function addMsg(sid, role, text, steps, usage, attachment, artifact) {
+  if (!history[sid]) history[sid] = { title: null, msgs: [] };
+  history[sid].msgs.push({ role, text, steps, usage, attachment, artifact });
+  if (!history[sid].title && role === 'user') history[sid].title = text.slice(0, 42);
+  saveHist();
+}
+
+function updateBudget(usage) {
+  if (!usage) return;
+  const wrap = document.getElementById('budget-wrap');
+  const lbl  = document.getElementById('budget-label');
+  const pct  = document.getElementById('budget-pct');
+  const fill = document.getElementById('budget-fill');
+  wrap.style.display = '';
+  const used  = usage.budgetUsed   ?? 0;
+  const total = usage.budgetTotal  ?? 100000;
+  const rem   = usage.budgetRemaining ?? Math.max(0, total - used);
+  const perc  = Math.min(100, (used / total) * 100);
+  lbl.textContent  = `${used.toLocaleString()} / ${total.toLocaleString()} tokens`;
+  pct.textContent  = `${rem.toLocaleString()} left`;
+  fill.style.width = perc + '%';
+  fill.className   = 'budget-fill' + (perc >= 90 ? ' danger' : perc >= 70 ? ' warn' : '');
+}
+
+// ── Sessions ──────────────────────────────────────────────────────────────────
+function newChat() {
+  sessId = uid();
+  document.getElementById('messages').innerHTML = '';
+  document.getElementById('messages').classList.add('hidden');
+  document.getElementById('greeting').classList.remove('hidden');
+  document.getElementById('topbar-title').textContent = 'New chat';
+  const chip = document.getElementById('attach-chip'); if (chip) chip.style.display = 'none';
+  renderRecent();
+}
+
+function loadSess(sid) {
+  const s = history[sid];
+  if (!s) return;
+  sessId = sid;
+  { const chip = document.getElementById('attach-chip'); if (chip) chip.style.display = 'none'; }
+  document.getElementById('greeting').classList.add('hidden');
+  document.getElementById('messages').classList.remove('hidden');
+  document.getElementById('topbar-title').textContent = s.title || 'Chat';
+  const c = document.getElementById('messages');
+  c.innerHTML = '';
+  s.msgs.forEach(m => addBubble(m.role, m.text, m.steps, false, m.usage, m.attachment, m.artifact));
+  // Restore budget display from last assistant message
+  const last = [...s.msgs].reverse().find(m => m.role === 'assistant' && m.usage);
+  if (last?.usage) updateBudget(last.usage);
+  scrollEnd();
+  renderRecent();
+}
+
+function renderRecent() {
+  const el = document.getElementById('recent-list');
+  if (!el) return;
+  el.innerHTML = '';
+  const entries = Object.entries(history).reverse().slice(0, 15);
+  if (!entries.length) {
+    el.innerHTML = '<div style="padding:8px 16px;font-size:12px;color:var(--faint)">No recent chats</div>';
+    return;
+  }
+  entries.forEach(([id, s]) => {
+    const d = document.createElement('div');
+    d.className = 'recent-item' + (id === sessId ? ' active' : '');
+    d.innerHTML = `
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="flex-shrink:0"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <span>${esc(s.title || 'Untitled')}</span>
+      <button class="del-btn" title="Delete chat" onclick="deleteChat(event,'${id}')">
+        <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>`;
+    d.onclick = () => loadSess(id);
+    el.appendChild(d);
+  });
+}
+
+function deleteChat(e, id) {
+  e.stopPropagation();
+  delete history[id];
+  saveHist();
+  if (id === sessId) newChat();
+  else renderRecent();
+}
+
+// ── Send ──────────────────────────────────────────────────────────────────────
+async function send() {
+  const inp  = document.getElementById('msg-input');
+  const text = inp.value.trim();
+  if (!text || loading) return;
+
+  // Consume the attachment for THIS message: show it on the bubble, clear the input.
+  // Context is a file OR one-or-more attached templates (mutually exclusive).
+  const tmpls = attachedTemplates.slice();
+  const att = attachedFile || (tmpls.length
+    ? { name: tmpls.length === 1 ? `${tmpls[0].label}: ${tmpls[0].title}` : `${tmpls.length} templates attached` }
+    : null);
+  const sendSess = sessId;
+  attachedFile = null;
+  attachedTemplates = [];
+  document.getElementById('attach-chip').style.display = 'none';
+  renderTemplateChips();
+
+  inp.value = ''; autoH(inp);
+  document.getElementById('send-btn').disabled = true;
+  document.getElementById('greeting').classList.add('hidden');
+  document.getElementById('messages').classList.remove('hidden');
+
+  addBubble('user', text, null, true, null, att);
+  addMsg(sessId, 'user', text, null, null, att);
+  renderRecent();
+
+  const tid = showTyping();
+  loading = true;
+
+  try {
+    const tok = localStorage.getItem('sprout_tok') || '';
+    const r   = await fetch('/api/chat', {
+      method: 'POST',
+      headers: {
+        'Content-Type':  'application/json',
+        Authorization:   `Bearer ${tok}`,
+      },
+      body: JSON.stringify({ message: text, sessionId: sessId, model, agentMode,
+        templateContexts: tmpls.length ? tmpls.map(t => ({ type: t.type, id: t.id, title: t.title })) : undefined }),
+    });
+    const d = await r.json();
+    removeTyping(tid);
+
+    if (r.status === 401) {
+      forceLogout('Your session has expired. Please sign in again.');
+      return;
+    }
+    if (r.status === 429) {
+      addBubble('assistant', `🚫 ${d.error || 'Token budget exhausted.'}`, null, true);
+      if (d.usage) updateBudget(d.usage);
+      return;
+    }
+    if (!r.ok) {
+      addBubble('assistant', `⚠️ ${d.error || 'Something went wrong.'}`, null, true);
+    } else {
+      // When asking clarifying questions, show a clean intro (the model sometimes
+      // leaks the tool's internal note as its reply).
+      let replyText = d.response;
+      if (d.clarifying && (!replyText || !replyText.trim() || /questions are now shown|end your turn|wait for (their|the user)/i.test(replyText))) {
+        replyText = d.clarifying.intro || 'Tell me a bit more so I can help.';
+      }
+      addBubble('assistant', replyText, d.steps, true, d.usage, null, d.artifact);
+      addMsg(sessId, 'assistant', replyText, d.steps, d.usage, null, d.artifact);
+      if (d.usage) updateBudget(d.usage);
+      if (d.navigation) handleNavigation(d.navigation);
+      if (d.clarifying) showClarify(d.clarifying);   // interactive question card (Plan mode)
+      document.getElementById('topbar-title').textContent = history[sessId]?.title || 'Chat';
+      renderRecent();
+    }
+  } catch (e) {
+    removeTyping(tid);
+    addBubble('assistant', `⚠️ Network error: ${e.message}`, null, true);
+  } finally {
+    loading = false;
+    document.getElementById('send-btn').disabled = !document.getElementById('msg-input').value.trim();
+    // The file was attached to this one message; clear it server-side so the
+    // next message starts clean (per-message attachment, like ChatGPT).
+    if (att) {
+      const tok = localStorage.getItem('sprout_tok') || '';
+      fetch('/api/upload', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+        body: JSON.stringify({ sessionId: sendSess }),
+      }).catch(() => {});
+    }
+  }
+}
+
+function suggest(t) { document.getElementById('msg-input').value = t; send(); }
+function handleKey(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }
+
+// ── File attachment (the "+" button) ─────────────────────────────────────────
+function pickFile() { document.getElementById('file-input').click(); }
+
+async function onFile(e) {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';                 // allow re-selecting the same file
+  if (!f) return;
+  if (f.size > 5_000_000) { alert('File too large (max 5 MB).'); return; }
+
+  const btn = document.getElementById('attach-btn');
+  btn.disabled = true; btn.style.opacity = '0.5';
+  try {
+    const tok = localStorage.getItem('sprout_tok') || '';
+    const fd  = new FormData();        // send the raw file; server extracts text (PDF/Excel/Word/text)
+    fd.append('file', f);
+    fd.append('sessionId', sessId);
+    const r = await fetch('/api/upload', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tok}` },   // do NOT set Content-Type — browser sets the boundary
+      body: fd,
+    });
+    const d = await r.json();
+    if (!r.ok) { alert(d.error || 'Upload failed.'); return; }
+    attachedFile = { name: d.filename, lines: d.lines };
+    removeTemplate();   // a file and a template are mutually exclusive contexts
+    document.getElementById('attach-name').textContent = `${d.filename} · ${d.lines} lines`;
+    document.getElementById('attach-chip').style.display = 'flex';
+  } catch (err) {
+    alert('Could not upload file: ' + err.message);
+  } finally {
+    btn.disabled = false; btn.style.opacity = '';
+  }
+}
+
+async function removeAttachment() {
+  attachedFile = null;
+  document.getElementById('attach-chip').style.display = 'none';
+  const tok = localStorage.getItem('sprout_tok') || '';
+  try {
+    await fetch('/api/upload', {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+      body: JSON.stringify({ sessionId: sessId }),
+    });
+  } catch {}
+}
+
+// ── "Add template" — pick an existing item to operate on ─────────────────────
+const TEMPLATE_TYPES = [
+  { type:'ilt',             label:'ILT',                icon:'📡' },
+  { type:'self_paced',      label:'Self-Paced Course',  icon:'▶️' },
+  { divider:true },
+  { type:'assessment',      label:'Assessment',      icon:'📋' },
+  { type:'knowledge_check', label:'Knowledge Check', icon:'🧠' },
+  { type:'lab',             label:'Lab',             icon:'🧪' },
+  { type:'poll',            label:'Poll',            icon:'📊' },
+  { type:'project',         label:'Project',         icon:'📁' },
+  { type:'quiz',            label:'Quiz',            icon:'📝' },
+  { type:'survey',          label:'Survey',          icon:'🗳️' },
+  { type:'trego',           label:'Trego',           icon:'🗂️' },
+  { type:'whiteboard',      label:'Whiteboard',      icon:'🧩' },
+];
+const MAX_TEMPLATES = 10;          // most templates that can be attached to one message
+let attachedTemplates = [];        // [{ type, id, title, label }] attached to the NEXT message
+let currentTemplateList = [];      // rows currently shown in the picker modal
+
+function togglePlusMenu(e) {
+  e.stopPropagation();
+  const m = document.getElementById('plus-menu');
+  const show = m.style.display !== 'block';
+  closeAllMenus();
+  m.style.display = show ? 'block' : 'none';
+}
+function closeAllMenus() {
+  document.getElementById('plus-menu').style.display = 'none';
+  document.getElementById('template-flyout').style.display = 'none';
+  document.getElementById('mode-menu')?.classList.add('hidden');
+}
+function showTemplateFlyout(e) {
+  e.stopPropagation();
+  const f = document.getElementById('template-flyout');
+  if (!f.dataset.built) {
+    f.innerHTML = TEMPLATE_TYPES.map((t, i) =>
+      t.divider ? '<div class="flyout-divider"></div>'
+                : `<button class="plus-item" onclick="openTemplatePicker(${i})">${t.icon} ${t.label}</button>`).join('');
+    f.dataset.built = '1';
+  }
+  f.style.display = f.style.display === 'block' ? 'none' : 'block';
+}
+let currentPicker = null;              // { type, label, icon } of the open picker
+let selectedTemplateIdxs = new Set();  // indices in currentTemplateList that are checked
+
+async function openTemplatePicker(i) {
+  const { type, label, icon } = TEMPLATE_TYPES[i];
+  currentPicker = { type, label, icon };
+  selectedTemplateIdxs = new Set();
+  currentTemplateList = [];
+  closeAllMenus();
+  document.getElementById('tmpl-modal-title').textContent = 'Select ' + label;
+  document.getElementById('tmpl-crumb-label').textContent = 'All ' + label + (label.endsWith('s') ? 'es' : 's');
+  document.getElementById('tmpl-search').value = '';
+  updateTemplateFooter();
+  const list = document.getElementById('tmpl-modal-list');
+  list.innerHTML = '<div class="tmpl-empty">Loading…</div>';
+  document.getElementById('template-modal').style.display = 'flex';
+  try {
+    const tok = localStorage.getItem('sprout_tok') || '';
+    const r = await fetch('/api/templates/' + type, { headers: { Authorization: `Bearer ${tok}` } });
+    const d = await r.json();
+    const items = d.templates || [];
+    if (!r.ok || !items.length) {
+      list.innerHTML = `<div class="tmpl-empty">${d.error ? 'Couldn’t load: ' + esc(d.error)
+        : 'No ' + label.toLowerCase() + ' templates found.'}</div>`;
+      return;
+    }
+    currentTemplateList = items;
+    renderTemplateRows();
+  } catch (e) {
+    list.innerHTML = `<div class="tmpl-empty">Error: ${esc(e.message)}</div>`;
+  }
+}
+
+function fmtTemplateDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  if (isNaN(d)) return '—';
+  return d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function renderTemplateRows() {
+  const list = document.getElementById('tmpl-modal-list');
+  const icon = currentPicker?.icon || '📋';
+  const q = (document.getElementById('tmpl-search').value || '').toLowerCase();
+  const rows = currentTemplateList
+    .map((t, idx) => ({ t, idx }))
+    .filter(({ t }) => (t.title || '').toLowerCase().includes(q));
+  if (!rows.length) { list.innerHTML = '<div class="tmpl-empty">No matches.</div>'; return; }
+  list.innerHTML = rows.map(({ t, idx }) => `
+    <div class="tmpl-row ${selectedTemplateIdxs.has(idx) ? 'sel' : ''}" onclick="toggleTemplateRow(${idx})">
+      <span class="tmpl-row-name">${icon} ${esc(t.title)}</span>
+      <span class="tmpl-row-date">${fmtTemplateDate(t.updatedAt)}</span>
+      <span class="tmpl-check">${selectedTemplateIdxs.has(idx) ? '✓' : ''}</span>
+    </div>`).join('');
+}
+
+function showTemplateWarn(msg) {
+  const w = document.getElementById('tmpl-warn');
+  w.textContent = msg;
+  w.style.display = 'block';
+  clearTimeout(w._t);
+  w._t = setTimeout(() => { w.style.display = 'none'; }, 2800);
+}
+function toggleTemplateRow(idx) {                                  // multi-select, capped at MAX_TEMPLATES total
+  if (selectedTemplateIdxs.has(idx)) {
+    selectedTemplateIdxs.delete(idx);
+  } else {
+    if (attachedTemplates.length + selectedTemplateIdxs.size >= MAX_TEMPLATES) {
+      showTemplateWarn(`You can attach a maximum of ${MAX_TEMPLATES} templates at a time.`);
+      return;
+    }
+    selectedTemplateIdxs.add(idx);
+  }
+  renderTemplateRows();
+  updateTemplateFooter();
+}
+function clearTemplateSel() { selectedTemplateIdxs.clear(); renderTemplateRows(); updateTemplateFooter(); }
+function updateTemplateFooter() {
+  const n = selectedTemplateIdxs.size;
+  document.getElementById('tmpl-foot').style.display = n ? 'flex' : 'none';
+  document.getElementById('tmpl-sel-count').textContent = n;
+}
+function confirmTemplateSel() {
+  if (!selectedTemplateIdxs.size) return;
+  attachedFile = null;                                            // a file and templates are mutually exclusive
+  document.getElementById('attach-chip').style.display = 'none';
+  for (const idx of selectedTemplateIdxs) {
+    const t = currentTemplateList[idx];
+    if (attachedTemplates.some((a) => a.id === t.id && a.type === currentPicker.type)) continue;  // dedupe
+    attachedTemplates.push({ type: currentPicker.type, id: t.id, title: t.title, label: currentPicker.label, icon: currentPicker.icon });
+  }
+  renderTemplateChips();
+  closeTemplateModal();
+}
+function renderTemplateChips() {
+  const box = document.getElementById('template-chips');
+  if (!attachedTemplates.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = 'flex';
+  box.innerHTML = attachedTemplates.map((t, i) =>
+    `<span style="display:inline-flex;align-items:center;gap:7px;padding:6px 10px;background:var(--bg2,#f3f4f6);border:1px solid var(--green,#16a34a);border-radius:8px;font-size:13px;color:var(--muted)">
+       ${t.icon || '📋'} <span>${esc(t.label)}: ${esc(t.title)}</span>
+       <button onclick="removeTemplate(${i})" title="Remove" style="border:none;background:none;cursor:pointer;color:var(--faint,#9ca3af);font-size:15px;line-height:1;padding:0">&times;</button>
+     </span>`).join('');
+}
+function removeTemplate(i) {
+  if (typeof i === 'number') attachedTemplates.splice(i, 1);
+  else attachedTemplates = [];     // no arg = clear all (used when attaching a file)
+  renderTemplateChips();
+}
+function closeTemplateModal() { document.getElementById('template-modal').style.display = 'none'; }
+document.addEventListener('click', closeAllMenus);   // click outside closes the + menu
+
+// ── Clarifying-questions card (Plan-mode interactive Q&A) ────────────────────
+let clarify = null;   // { questions:[{question,options}], answers:[], idx }
+
+function showClarify(data) {
+  const questions = (data?.questions || []).filter(q => q && q.question);
+  if (!questions.length) return;
+  clarify = { questions, answers: [], idx: 0 };
+  document.getElementById('clarify-card').style.display = 'block';
+  renderClarify();
+  scrollEnd();
+}
+function renderClarify() {
+  if (!clarify) return;
+  const q = clarify.questions[clarify.idx];
+  const total = clarify.questions.length;
+  document.getElementById('clarify-q').textContent = q.question;
+  document.getElementById('clarify-prog').textContent = `${clarify.idx + 1} of ${total}`;
+  document.getElementById('clarify-prev').disabled = clarify.idx === 0;
+  document.getElementById('clarify-next').disabled = clarify.idx >= total - 1;
+  const cur = clarify.answers[clarify.idx];
+  const opts = q.options || [];
+  const rows = opts.map((o, i) =>
+    `<button class="clarify-opt ${cur === o ? 'sel' : ''}" onclick="answerClarifyOpt(${i})">
+       <span class="clarify-num">${i + 1}</span> ${esc(o)}</button>`).join('');
+  const otherVal = (cur && !opts.includes(cur)) ? esc(cur) : '';
+  const other = `<div class="clarify-other">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="color:var(--faint,#9ca3af)"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+      <input placeholder="Something else…" value="${otherVal}"
+        onkeydown="if(event.key==='Enter'){event.preventDefault(); if(this.value.trim()) answerClarify(this.value.trim());}" />
+    </div>`;
+  document.getElementById('clarify-opts').innerHTML = rows + other;
+}
+function answerClarifyOpt(i) { answerClarify(clarify.questions[clarify.idx].options[i]); }
+function answerClarify(value) {
+  if (!clarify) return;
+  clarify.answers[clarify.idx] = value;
+  if (clarify.idx < clarify.questions.length - 1) { clarify.idx++; renderClarify(); }
+  else finishClarify();
+}
+function clarifyNav(dir) {
+  if (!clarify) return;
+  const n = clarify.idx + dir;
+  if (n >= 0 && n < clarify.questions.length) { clarify.idx = n; renderClarify(); }
+}
+function closeClarify() {
+  clarify = null;
+  document.getElementById('clarify-card').style.display = 'none';
+}
+function finishClarify() {
+  const summary = clarify.questions
+    .map((q, i) => `Q: ${q.question}\nA: ${clarify.answers[i] || '(skipped)'}`).join('\n');
+  closeClarify();
+  const inp = document.getElementById('msg-input');
+  inp.value = summary;
+  onInput(inp);
+  send();
+}
+
+// ── Voice to text (Web Speech API — browser-native, no backend) ──────────────
+const VOICE_LANG = 'en-IN';   // recognition language — en-IN suits Indian-accented English; change to en-US/en-GB as needed
+let recognition  = null;
+let listening    = false;     // true while the user wants to keep dictating
+let userStopped  = false;     // true only when the user clicked stop (vs auto-end on silence)
+let voiceBase    = '';        // text already in the box when recording started
+let voiceFinal   = '';        // finalised transcript accumulated across auto-restarts
+
+function initVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const micBtn = document.getElementById('mic-btn');
+  if (!SR) { if (micBtn) micBtn.style.display = 'none'; return; }  // unsupported browser → hide mic
+  recognition = new SR();
+  recognition.lang = VOICE_LANG;
+  recognition.continuous = true;       // keep listening until the user stops
+  recognition.interimResults = true;   // show words live as they're recognised
+  recognition.maxAlternatives = 1;
+
+  recognition.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) voiceFinal += t + ' ';
+      else interim += t;
+    }
+    const inp = document.getElementById('msg-input');
+    const joiner = voiceBase && !/\s$/.test(voiceBase) ? ' ' : '';
+    inp.value = (voiceBase + joiner + voiceFinal + interim).replace(/\s+/g, ' ');
+    onInput(inp);                       // resize + enable the send button
+  };
+  recognition.onerror = (e) => {
+    // 'no-speech'/'aborted' are transient — let onend auto-restart. Only hard-stop on permission/fatal errors.
+    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+      alert('Microphone access is blocked. Allow mic permission for this site to use voice input.');
+      userStopped = true;
+    }
+  };
+  // Chrome ends the session after a short silence even in continuous mode.
+  // Auto-restart so dictation keeps going — but ONLY if the user hasn't stopped
+  // AND we're not in a tight restart loop (which would make the mic un-stoppable).
+  recognition.onend = () => {
+    if (listening && !userStopped) {
+      try { recognition.start(); return; } catch {}
+    }
+    finishVoice();
+  };
+}
+
+function toggleVoice() {
+  if (!recognition) return;
+  listening ? stopVoice() : startVoice();
+}
+function startVoice() {
+  const inp = document.getElementById('msg-input');
+  voiceBase = inp.value;
+  voiceFinal = '';
+  userStopped = false;
+  listening = true;
+  try { recognition.start(); } catch { listening = false; return; }  // throws if already running
+  document.getElementById('mic-btn').classList.add('mic-on');
+}
+function stopVoice() {                  // user clicked the mic to stop
+  userStopped = true;                   // set BEFORE abort so onend won't auto-restart
+  listening = false;
+  try { recognition.abort(); } catch {} // abort() halts immediately; stop() can linger and restart
+  finishVoice();                        // reset the UI right away — don't wait for onend
+}
+function finishVoice() {                // clean up UI once recognition has fully ended
+  listening = false;
+  const b = document.getElementById('mic-btn');
+  if (b) b.classList.remove('mic-on');
+}
+initVoice();
+
+function handleNavigation(nav) {
+  console.log('[Sprout] navigation:', nav);
+  const messages = document.getElementById('messages');
+  const lastBubble = messages.querySelector('.msg.assistant:last-child .bubble');
+  if (!lastBubble) return;
+  const dest = nav.destination || nav.route || nav.path || nav.url || JSON.stringify(nav);
+  const btn = document.createElement('a');
+  btn.textContent = `Go to ${dest}`;
+  btn.href = typeof dest === 'string' && dest.startsWith('http') ? dest : '#';
+  btn.style.cssText = 'display:inline-block;margin-top:8px;padding:6px 14px;background:var(--green);color:white;border-radius:7px;font-size:13px;font-weight:500;text-decoration:none;';
+  if (btn.href !== '#') btn.target = '_blank';
+  lastBubble.appendChild(document.createElement('br'));
+  lastBubble.appendChild(btn);
+}
+
+// ── Bubbles ───────────────────────────────────────────────────────────────────
+function addBubble(role, text, steps, scroll, usage, attachment, artifact) {
+  const c   = document.getElementById('messages');
+  const isU = role === 'user';
+
+  let attachHtml = '';
+  if (isU && attachment && attachment.name) {
+    attachHtml = `<div class="msg-attach" style="display:inline-flex;align-items:center;gap:6px;padding:5px 9px;background:var(--card);border:1px solid var(--border);border-radius:8px;font-size:12px;color:var(--muted)">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+        ${esc(attachment.name)}</div>`;
+  }
+  const avTxt   = isU ? (document.getElementById('u-avatar').textContent || 'U') : '🌱';
+  const avStyle = isU
+    ? 'background:#dbeafe;color:#1d4ed8'
+    : 'background:var(--green);color:white;font-size:15px';
+
+  let stepsHtml = '';
+  if (steps && steps.length) {
+    const id   = 'st-' + Date.now() + Math.random().toString(36).slice(2, 6);
+    const rows = steps.map(s =>
+      `<div class="step-row">
+        <span class="step-name">${esc(s.tool)}</span>
+        <span class="step-inp">${esc(JSON.stringify(s.input || {}).slice(0, 60))}</span>
+        <span class="step-ms">${s.durationMs}ms</span>
+      </div>`
+    ).join('');
+    stepsHtml = `
+      <div class="steps-wrap">
+        <button class="steps-btn" onclick="toggleSteps('${id}')">
+          <svg width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          ${steps.length} tool call${steps.length > 1 ? 's' : ''}
+          <svg width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="steps-body" id="${id}">${rows}</div>
+      </div>`;
+  }
+
+  let usageHtml = '';
+  if (!isU && usage) {
+    const cost = typeof usage.costUsd === 'number' ? '$' + usage.costUsd.toFixed(6) : '';
+    usageHtml = `
+      <div class="usage-line">
+        <span>&#8593; ${(usage.inputTokens||0).toLocaleString()}</span>
+        <span class="u-sep">·</span>
+        <span>&#8595; ${(usage.outputTokens||0).toLocaleString()}</span>
+        <span class="u-sep">·</span>
+        <span>${(usage.totalTokens||0).toLocaleString()} tokens</span>
+        ${cost ? `<span class="u-sep">·</span><span>${cost}</span>` : ''}
+      </div>`;
+  }
+
+  // Result card — after a create/edit, let the user open the item directly.
+  let cardHtml = '';
+  if (!isU && artifact && artifact.title) {
+    const mins = artifact.durationSeconds != null ? Math.round(artifact.durationSeconds / 60) : null;
+    const meta = [
+      artifact.count != null ? `${artifact.count} Question${artifact.count === 1 ? '' : 's'}` : '',
+      mins != null ? `${mins} min${mins === 1 ? '' : 's'}` : '',
+    ].filter(Boolean);
+    // Fall back to the type label only when there's no count/duration to show.
+    const sub = (meta.length ? meta : [artifact.label]).filter(Boolean).join('  ·  ');
+    const open = artifact.url
+      ? `<a href="${esc(artifact.url)}" target="_blank" rel="noopener" class="rc-open" title="Open ${esc(artifact.label || '')}">&rarr;</a>`
+      : `<span class="rc-open rc-disabled" title="No link available">&rarr;</span>`;
+    cardHtml = `
+      <div class="result-card">
+        <div class="rc-icon">${esc(artifact.icon || '📄')}</div>
+        <div class="rc-main">
+          <div class="rc-title">${esc(artifact.title)}</div>
+          <div class="rc-sub">${esc(sub)}</div>
+        </div>
+        ${open}
+      </div>`;
+  }
+
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.innerHTML = `
+    <div class="msg-av" style="${avStyle}">${avTxt}</div>
+    <div class="msg-body">${attachHtml}${stepsHtml}<div class="bubble">${fmt(text)}</div>${cardHtml}${usageHtml}</div>`;
+  c.appendChild(div);
+  if (scroll) scrollEnd();
+}
+
+function showTyping() {
+  const c  = document.getElementById('messages');
+  const id = 'typ-' + Date.now();
+  const d  = document.createElement('div');
+  d.id = id; d.className = 'msg assistant';
+  d.innerHTML = `
+    <div class="msg-av" style="background:var(--green);color:white;font-size:15px">🌱</div>
+    <div class="msg-body"><div class="bubble"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div></div>`;
+  c.appendChild(d);
+  scrollEnd();
+  return id;
+}
+function removeTyping(id) { document.getElementById(id)?.remove(); }
+function toggleSteps(id)  { document.getElementById(id)?.classList.toggle('open'); }
+
+// ── Model dropdown ────────────────────────────────────────────────────────────
+function toggleDrop(e) {
+  const menu = document.getElementById('drop-menu');
+  const r    = e.currentTarget.getBoundingClientRect();
+  menu.style.bottom = `${window.innerHeight - r.top + 8}px`;
+  menu.style.right  = `${window.innerWidth  - r.right}px`;
+  menu.classList.toggle('hidden');
+  e.stopPropagation();
+}
+function pickModel(m, lbl) {
+  model = m;
+  document.getElementById('model-lbl').textContent = lbl;
+  document.getElementById('chk-c').classList.toggle('hidden', m !== 'claude');
+  document.getElementById('chk-g').classList.toggle('hidden', m !== 'gemini');
+  document.querySelectorAll('#drop-menu .drop-item').forEach((el, i) =>
+    el.classList.toggle('on', (i===0&&m==='claude') || (i===1&&m==='gemini'))
+  );
+  document.getElementById('drop-menu').classList.add('hidden');
+}
+
+// ── Plan / Execute mode toggle ───────────────────────────────────────────────
+function toggleModeDrop(e) {
+  const menu = document.getElementById('mode-menu');
+  const r = e.currentTarget.getBoundingClientRect();
+  menu.style.bottom = `${window.innerHeight - r.top + 8}px`;
+  menu.style.left   = `${r.left}px`;
+  menu.style.right  = 'auto';
+  menu.classList.toggle('hidden');
+  e.stopPropagation();
+}
+function pickMode(m, lbl) {
+  agentMode = m;
+  document.getElementById('mode-lbl').textContent = lbl;
+  document.getElementById('chk-plan').classList.toggle('hidden', m !== 'plan');
+  document.getElementById('chk-exec').classList.toggle('hidden', m !== 'execute');
+  document.querySelectorAll('#mode-menu .drop-item').forEach((el, i) =>
+    el.classList.toggle('on', (i===0&&m==='plan') || (i===1&&m==='execute'))
+  );
+  document.getElementById('msg-input').placeholder =
+    m === 'plan' ? 'What would you like to plan?' : 'How can I help you?';
+  document.getElementById('mode-menu').classList.add('hidden');
+}
+document.addEventListener('click', () =>
+  document.getElementById('drop-menu').classList.add('hidden')
+);
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function onInput(el)  { autoH(el); document.getElementById('send-btn').disabled = !el.value.trim() || loading; }
+function autoH(el)    { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+function scrollEnd()  { requestAnimationFrame(() => { const a = document.getElementById('chat-area'); a.scrollTop = a.scrollHeight; }); }
+function uid()        { return 'ss-' + Math.random().toString(36).slice(2, 11); }
+function esc(s)       { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmt(s) {
+  return esc(s)
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+    .replace(/\n/g, '<br>');
+}
+
+boot();
+</script>
+</body>
+</html>
