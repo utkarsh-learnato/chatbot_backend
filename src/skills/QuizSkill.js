@@ -5,11 +5,12 @@
 
 import {
   create_empty_quiz, set_quiz_title, set_quiz_description, get_question_types,
-  add_question_to_quiz, save_quiz, attach_quiz_to_course, get_course_quizzes,
+  add_question_to_quiz, save_quiz, update_quiz_settings, attach_quiz_to_course, get_course_quizzes,
 } from '../tools/quizTools.js';
 import { normalizeTitle, validateNumQuestions, generateQuestions, TITLE_REQUIRED_MSG, groundingPrefix } from './_validation.js';
 import { cleanupOnError } from './_cleanup.js';
 import { generateWithLLM } from './_llm.js';
+import { parseDuration } from './pollRules.js';   // shared minutes/seconds → seconds helper
 import { QUIZ_RULES, QUIZ_MESSAGES } from './quizRules.js';
 
 // ─── Tool: create_quiz_skill ──────────────────────────────────────────────────
@@ -27,11 +28,12 @@ export const create_quiz_skill = {
       topic:        { type: 'string', description: 'Topic for AI-generated questions.' },
       num_questions:{ type: 'number', description: 'Number of questions. Default: 5.' },
       difficulty:   { type: 'string', enum: ['Beginner', 'Intermediate', 'Advanced'], description: 'Default: Beginner.' },
+      duration:     { type: 'string', description: 'Optional: the "Duration of Quiz?" answer (e.g. "30 mins"). Sets the quiz time limit.' },
       course_id:    { type: 'string', description: 'Optional: attach quiz to this course after creating.' },
     },
     required: ['title', 'topic'],
   },
-  execute: async ({ title, topic, num_questions, difficulty = QUIZ_RULES.DEFAULT_DIFFICULTY, course_id }) => {
+  execute: async ({ title, topic, num_questions, difficulty = QUIZ_RULES.DEFAULT_DIFFICULTY, duration, course_id }) => {
     // Validate + normalize input uniformly (title required, count = positive int ≤ MAX)
     const cleanTitle = normalizeTitle(title);
     if (!cleanTitle) return { error: TITLE_REQUIRED_MSG, recoverable: true };
@@ -101,6 +103,19 @@ Return ONLY valid JSON, no markdown.`;
     // Step 7: Save quiz — TOOL save_quiz
     await save_quiz.execute({ quiz_id });
 
+    // Step 7b: Set duration — TOOL update_quiz_settings (the "Duration of Quiz?" answer).
+    // BEST-EFFORT: the quiz is already saved, so a settings failure must not discard it.
+    let durationSeconds = null;
+    if (duration != null && String(duration).trim()) {
+      try {
+        durationSeconds = parseDuration(duration);
+        await update_quiz_settings.execute({ quiz_id, duration: durationSeconds });
+      } catch (e) {
+        durationSeconds = null;
+        console.log('quiz duration set failed:', e.response?.status ?? e.message);
+      }
+    }
+
     // Step 8: Attach to course (optional) — TOOL attach_quiz_to_course. BEST-EFFORT:
     // a bad course_id must not discard the quiz we just built.
     let attachedTo = null;
@@ -119,6 +134,7 @@ Return ONLY valid JSON, no markdown.`;
       quiz_id,
       title: cleanTitle,
       questions_added: added,
+      duration_seconds: durationSeconds,
       attached_to_course: attachedTo,
       message: QUIZ_MESSAGES.created(cleanTitle, added)
         + (attachedTo ? QUIZ_MESSAGES.courseAttached : attachFailed ? QUIZ_MESSAGES.courseAttachFailed : ''),

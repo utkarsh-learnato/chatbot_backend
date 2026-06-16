@@ -13,6 +13,7 @@ import {
 import { cleanupOnError } from './_cleanup.js';
 import { generateWithLLM } from './_llm.js';
 import { normalizeTitle, TITLE_REQUIRED_MSG } from './_validation.js';
+import { parseDuration } from './pollRules.js';   // shared minutes/seconds → seconds helper
 import { LAB_RULES, LAB_MESSAGES } from './labRules.js';
 import axios from 'axios';
 
@@ -51,11 +52,12 @@ export const create_lab_skill = {
       topic:      { type: 'string', description: 'Topic for the lab content.' },
       difficulty: { type: 'string', enum: ['Beginner', 'Intermediate', 'Advanced'], description: 'Default: Beginner.' },
       num_steps:  { type: 'number', description: 'Number of hands-on steps. Default: 5.' },
+      duration:   { type: 'string', description: 'Optional: the "Duration of lab?" answer (e.g. "30 mins"). Overrides the duration otherwise derived from the step count.' },
       course_id:  { type: 'string', description: 'Optional: attach to this course.' },
     },
     required: ['title', 'topic'],
   },
-  execute: async ({ title, topic, difficulty = LAB_RULES.DEFAULT_DIFFICULTY, num_steps = LAB_RULES.DEFAULT_STEPS, course_id }) => {
+  execute: async ({ title, topic, difficulty = LAB_RULES.DEFAULT_DIFFICULTY, num_steps = LAB_RULES.DEFAULT_STEPS, duration, course_id }) => {
     // Validate + normalize the title (was previously passed raw → blank/too-long titles 500'd)
     const cleanTitle = normalizeTitle(title);
     if (!cleanTitle) return { error: TITLE_REQUIRED_MSG, recoverable: true };
@@ -109,9 +111,12 @@ Pure JSON only.`
     const expertiseMap = { Beginner: 'BEGINNER', Intermediate: 'INTERMEDIATE', Advanced: 'ADVANCED' };
     try { await set_lab_expertise_level.execute({ lab_id, expertise_level: expertiseMap[difficulty] || 'BEGINNER' }); flags.expertiseSet = true; } catch {}
 
-    // Step 5: Set duration — TOOL: set_lab_settings
-    const duration = Math.max(LAB_RULES.MIN_DURATION_SECONDS, num_steps * LAB_RULES.SECONDS_PER_STEP);
-    try { await set_lab_settings.execute({ lab_id, duration_minutes: duration / 60, auto_start: false }); flags.settingsSet = true; } catch {}
+    // Step 5: Set duration — TOOL: set_lab_settings. Use the explicit "Duration of lab?"
+    // answer when given; otherwise derive it from the step count.
+    const durationSecs = (duration != null && String(duration).trim())
+      ? parseDuration(duration)
+      : Math.max(LAB_RULES.MIN_DURATION_SECONDS, num_steps * LAB_RULES.SECONDS_PER_STEP);
+    try { await set_lab_settings.execute({ lab_id, duration_minutes: durationSecs / 60, auto_start: false }); flags.settingsSet = true; } catch {}
 
     // Step 6: Upload content to GCS — TOOL: (internal upload)
     try {
@@ -158,9 +163,10 @@ Pure JSON only.`
       overview_set: [
         flags.descriptionSet && 'description',
         flags.expertiseSet && `expertise (${expertiseMap[difficulty] || 'BEGINNER'})`,
-        flags.settingsSet && `duration (${Math.round(duration / 60)} min)`,
+        flags.settingsSet && `duration (${Math.round(durationSecs / 60)} min)`,
       ].filter(Boolean),
       instructions_uploaded: flags.contentSaved,
+      duration_seconds: flags.settingsSet ? durationSecs : null,
       attached_to_course: attachedTo,
       message: LAB_MESSAGES.created(cleanTitle, blocks.length)
         + (attachedTo ? LAB_MESSAGES.courseAttached : attachFailed ? LAB_MESSAGES.courseAttachFailed : ''),

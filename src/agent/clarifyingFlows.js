@@ -27,40 +27,42 @@ export const CLARIFYING_FLOWS = {
       { question: 'Duration of Quiz?', options: ['15 mins', '20 mins', '30 mins', '60 mins'] },
     ],
   },
+  // Survey (Figma): type of survey → how many questions (ranges). 2 questions.
   survey: {
     intro: 'Tell me a bit more so I can build the right survey for you!',
     questions: [
-      { question: 'What is the purpose of this survey?', options: ['Course Feedback', 'Learning Style Assessment', 'Pre-Course Knowledge', 'Post-Course Reflection'] },
-      { question: 'How many questions?', options: ['3', '5', '7', '10'] },
+      { question: 'What type of survey do you want to create?', options: ['Course feedback survey', 'Instructor feedback survey', 'Pre-course survey', 'Post-course survey'] },
+      { question: 'How many questions?', options: ['5 - 10 Questions', '10 - 20 Questions', '20 - 30 Questions', '30 - 40 Questions'] },
     ],
   },
+  // Knowledge Check (Figma): topic only — the count is chosen automatically. 1 question.
   knowledge_check: {
     intro: 'Tell me a bit more so I can build the right knowledge check for you!',
     questions: [
-      { question: 'What topic is this knowledge check for?', options: ['Python Programming', 'JavaScript Language', 'Web Development', 'Data Structures'] },
-      { question: 'How many questions?', options: ['5', '10', '15', '20'] },
-      { question: 'Difficulty level?', options: ['Beginner', 'Intermediate', 'Advanced'] },
+      { question: 'What topic is this knowledge check for?', options: ['Python Programming', 'JavaScript Language', 'Programming in C & C++', 'Java Programming'] },
     ],
   },
+  // Assessment (Figma): topic → free-text scenario (the 2nd question has no options). 2 questions.
   assessment: {
     intro: 'Tell me a bit more so I can build the right assessment for you!',
     questions: [
-      { question: 'What topic is this assessment for?', options: ['HTML Structure', 'CSS Fundamentals', 'Responsive Design', 'Accessibility'] },
-      { question: 'Type of assessment?', options: ['Project Submission', 'Coding Challenge', 'Case Study', 'Written Response'] },
+      { question: 'What topic is this assessment for?', options: ['Python Programming', 'JavaScript Language', 'Programming in C & C++', 'Java Programming'] },
+      { question: 'Tell me about the scenario of the assessment?', options: [] },   // free text — no preset options
     ],
   },
+  // Lab (Figma): topic → duration. 2 questions.
   lab: {
     intro: 'Tell me a bit more so I can build the right lab for you!',
     questions: [
-      { question: 'What technology stack is this lab for?', options: ['Node.js + Express', 'Python + Django', 'React + Redux', 'Spring Boot'] },
-      { question: 'Lab difficulty?', options: ['Beginner', 'Intermediate', 'Advanced'] },
+      { question: 'What topic is this lab for?', options: ['Python Programming', 'JavaScript Language', 'Programming in C & C++', 'Java Programming'] },
+      { question: 'Duration of lab?', options: ['15 mins', '30 mins', '45 mins', '60 mins'] },
     ],
   },
+  // Whiteboard (Figma): topic only — the diagram style is chosen automatically. 1 question.
   whiteboard: {
     intro: 'Tell me a bit more so I can build the right whiteboard for you!',
     questions: [
-      { question: 'What topic is the diagram about?', options: ['Photosynthesis', 'Software Architecture', 'Project Workflow', 'Org Structure'] },
-      { question: 'Which diagram style?', options: ['Mindmap', 'Flowchart', 'Tree', 'Cycle'] },
+      { question: 'What topic is this whiteboard for?', options: ['Python Programming', 'JavaScript Language', 'Programming in C & C++', 'Java Programming'] },
     ],
   },
   course: {
@@ -100,7 +102,12 @@ export function clarifyingDirective(intents = []) {
   if (!feature) return '';
   const flow = CLARIFYING_FLOWS[feature];
   const lines = flow.questions
-    .map((q, i) => `  ${i + 1}. "${q.question}" — options: ${q.options.map((o) => `"${o}"`).join(', ')}`)
+    .map((q, i) => {
+      const opts = (q.options && q.options.length)
+        ? `options: ${q.options.map((o) => `"${o}"`).join(', ')}`
+        : 'free text (no preset options — let the user type their answer)';
+      return `  ${i + 1}. "${q.question}" — ${opts}`;
+    })
     .join('\n');
   return `════════════════════════════════════════
 CLARIFY BEFORE BUILDING (${feature.replace(/_/g, ' ')})
